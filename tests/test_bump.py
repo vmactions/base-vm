@@ -487,6 +487,25 @@ class TestMain(BumpCase):
                       open("conf/7.9.conf", "rb").read())
         self.assertTrue(os.path.exists("conf/8.0.conf"))
 
+    def test_switched_off_release_keeps_its_pin(self):
+        # hyprbsd's real shape: upstream deleted the 15.1 ISO, so v2.0.4
+        # lists 15.1 with "build": false and ships no 15.1 image; the 15.1
+        # conf stays on v2.0.3, the last release that built it
+        self.add("15.1.conf", conf_text(builder="2.0.3"))
+        fetch = Fetch({
+            "releases/latest": self._latest("v2.0.4"),
+            "v2.0.4/releases.json": self._index([rel("15.1", build=False),
+                                                 rel("15.2")]),
+            **images("15.2"),
+        })
+        rc = bump.main([], fetch=fetch)
+        self.assertEqual(rc, 0)
+        self.assertIn(b"BUILDER_VERSION=2.0.3",
+                      open("conf/15.1.conf", "rb").read())
+        self.assertIn(b"BUILDER_VERSION=2.0.4",
+                      open("conf/15.2.conf", "rb").read())
+        self.assertFalse(any("demo-15.1." in url for url, _ in fetch.seen))
+
     def test_any_bumped_conf_missing_image_fails_all(self):
         self.add("15.0.conf", conf_text())
         self.add("15.1.conf", conf_text())
