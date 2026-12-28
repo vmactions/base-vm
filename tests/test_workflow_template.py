@@ -71,5 +71,27 @@ class DisableCacheJobTest(unittest.TestCase):
         self.assertIn("      if: failure()", block)
 
 
+class DnsServerJobTest(unittest.TestCase):
+    def setUp(self):
+        with open(TPL, encoding="utf-8") as f:
+            self.block = job_block(f.read(), "testdnsserver")
+
+    def test_runs_on_every_guest(self):
+        gates = [line.strip() for line in self.block
+                 if re.match(r"^\s+if:", line)]
+        self.assertEqual(gates, ["if: failure()"] * 2)
+
+    def test_server_lookup_and_check_use_the_same_values(self):
+        body = "\n".join(self.block)
+        self.assertIn('echo "DNS_SERVER=$ip" >>"$GITHUB_ENV"', body)
+        self.assertIn("        dns-server: ${{ env.DNS_SERVER }}\n", body)
+        self.assertIn("          ${{ env.LOOKUP }}\n", body)
+        self.assertIn("        grep -i anyvm-dns /tmp/dns.log\n", body)
+        lookups = re.findall(r"lookup='([^']*)'", body)
+        self.assertEqual(len(lookups), 5)
+        for lookup in lookups:
+            self.assertIn("anyvm-dns.test", lookup)
+
+
 if __name__ == "__main__":
     unittest.main()
