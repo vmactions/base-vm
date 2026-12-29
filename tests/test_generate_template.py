@@ -9,13 +9,13 @@ TPL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 STEP = "- name: Bake sync methods from the builder release index"
 
 
-def bake_step(text, os_name, index_dir):
-    """The shell body of the bake step, de-indented, with the template
+def bake_step(text, os_name, index_dir, step=STEP):
+    """The shell body of the bake step (or another one), de-indented, with the template
     variable filled in and the index cache moved to index_dir (the step
     itself writes /tmp/relindex). The block ends, as a YAML block scalar
     does, at the first non-blank line indented no deeper than `run:`."""
     lines = text.splitlines()
-    start = next(i for i, line in enumerate(lines) if line.strip() == STEP)
+    start = next(i for i, line in enumerate(lines) if line.strip() == step)
     run = lines[start + 1]
     if run.strip() != "run: |":
         raise AssertionError("bake step has no 'run: |' block")

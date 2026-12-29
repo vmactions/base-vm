@@ -41,7 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         release: [ {{TEST_RELEASES}} ]
-        arch: [ "aarch64", "", "riscv64", "powerpc64", "sparc64", "ppc64le", "s390x", "i386", "loongarch64", "armv7"]
+        arch: [ "aarch64", "", "riscv64", "powerpc64", "sparc64", "ppc64le", "s390x", "i386", "loongarch64", "armv7", "powerpc", "alpha"]
         runs: [ "ubuntu-26.04", "ubuntu-26.04-arm"]
         exclude:
           - runs: "ubuntu-26.04-arm"
@@ -62,6 +62,10 @@ jobs:
             arch: "loongarch64"
           - runs: "ubuntu-26.04-arm"
             arch: "armv7"
+          - runs: "ubuntu-26.04-arm"
+            arch: "powerpc"
+          - runs: "ubuntu-26.04-arm"
+            arch: "alpha"
           # aarch64 on the x86 runner (TCG) is booted by the rsync matrix;
           # the sync transport itself does not depend on TCG vs KVM, so
           # these legs only repeat what the ubuntu-26.04-arm legs test.
@@ -165,7 +169,7 @@ jobs:
       fail-fast: false
       matrix:
         release: [ {{TEST_RELEASES}} ]
-        arch: [ "aarch64", "", "riscv64", "powerpc64", "sparc64", "ppc64le", "s390x", "i386", "loongarch64", "armv7"]
+        arch: [ "aarch64", "", "riscv64", "powerpc64", "sparc64", "ppc64le", "s390x", "i386", "loongarch64", "armv7", "powerpc", "alpha"]
         runs: [ "ubuntu-26.04", "ubuntu-26.04-arm"]
         exclude:
           - runs: "ubuntu-26.04-arm"
@@ -186,6 +190,10 @@ jobs:
             arch: "loongarch64"
           - runs: "ubuntu-26.04-arm"
             arch: "armv7"
+          - runs: "ubuntu-26.04-arm"
+            arch: "powerpc"
+          - runs: "ubuntu-26.04-arm"
+            arch: "alpha"
           # aarch64 on the x86 runner (TCG) is booted by the rsync matrix;
           # the sync transport itself does not depend on TCG vs KVM, so
           # these legs only repeat what the ubuntu-26.04-arm legs test.
@@ -337,7 +345,7 @@ jobs:
       fail-fast: false
       matrix:
         release: [ {{TEST_RELEASES}} ]
-        arch: [ "aarch64", "", "riscv64", "powerpc64", "sparc64", "ppc64le", "s390x", "i386", "loongarch64", "armv7"]
+        arch: [ "aarch64", "", "riscv64", "powerpc64", "sparc64", "ppc64le", "s390x", "i386", "loongarch64", "armv7", "powerpc", "alpha"]
         runs: [ "ubuntu-26.04", "ubuntu-26.04-arm"]
         exclude:
           - runs: "ubuntu-26.04-arm"
@@ -358,6 +366,10 @@ jobs:
             arch: "loongarch64"
           - runs: "ubuntu-26.04-arm"
             arch: "armv7"
+          - runs: "ubuntu-26.04-arm"
+            arch: "powerpc"
+          - runs: "ubuntu-26.04-arm"
+            arch: "alpha"
           # aarch64 on the x86 runner (TCG) is booted by the rsync matrix;
           # the sync transport itself does not depend on TCG vs KVM, so
           # these legs only repeat what the ubuntu-26.04-arm legs test.
@@ -623,7 +635,7 @@ jobs:
       fail-fast: false
       matrix:
         release: [ {{TEST_RELEASES}} ]
-        arch: [ "aarch64", "", "riscv64", "powerpc64", "sparc64", "ppc64le", "s390x", "i386", "loongarch64", "armv7"]
+        arch: [ "aarch64", "", "riscv64", "powerpc64", "sparc64", "ppc64le", "s390x", "i386", "loongarch64", "armv7", "powerpc", "alpha"]
         runs: [ "ubuntu-26.04", "ubuntu-26.04-arm"]
         exclude:
           - runs: "ubuntu-26.04-arm"
@@ -644,6 +656,10 @@ jobs:
             arch: "loongarch64"
           - runs: "ubuntu-26.04-arm"
             arch: "armv7"
+          - runs: "ubuntu-26.04-arm"
+            arch: "powerpc"
+          - runs: "ubuntu-26.04-arm"
+            arch: "alpha"
 {{VM_TEST_EXCLUDE}}{{VM_TEST_EXCLUDE_MISSING}}{{VM_TEST_EXCLUDE_RSYNC}}
 
 
@@ -889,7 +905,7 @@ jobs:
       run: |
         set -e
         . conf/default.release.conf
-        ARCHES="aarch64 riscv64 powerpc64 sparc64 ppc64le s390x i386 loongarch64 armv7"
+        ARCHES="aarch64 riscv64 powerpc64 sparc64 ppc64le s390x i386 loongarch64 armv7 powerpc alpha"
         list=""
         [ -e "conf/${DEFAULT_RELEASE}.conf" ] && list='"x86_64"'
         for a in $ARCHES; do

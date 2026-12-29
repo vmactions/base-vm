@@ -175,6 +175,18 @@ def rel(tag, release=None, arch="x86_64", sync="rsync,scp",
 
 
 class TestPlanNewConfs(BumpCase):
+    def test_new_conf_is_seeded_from_the_same_arch(self):
+        entries = []
+        want = {}
+        for arch in ["x86_64"] + bump.ARCHES.split("|"):
+            suffix = "" if arch == "x86_64" else "-" + arch
+            self.add("11.9%s.conf" % suffix, conf_text())
+            self.add("11.10%s.conf" % suffix, conf_text())
+            entries.append(rel("11.11" + suffix, release="11.11", arch=arch))
+            want["11.11%s.conf" % suffix] = "11.10%s.conf" % suffix
+        plan = bump.plan_new_confs(entries, "2.2.6")
+        self.assertEqual({p["name"]: p["template"] for p in plan}, want)
+
     def test_new_release_gets_conf_from_newest_same_arch(self):
         self.add("15.0.conf", conf_text())
         self.add("15.1.conf", conf_text())

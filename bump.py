@@ -28,6 +28,10 @@ BUILDER_ORG = "anyvm-org"
 API = "https://api.github.com"
 ASSIGN_RE = re.compile(rb"^(BUILDER_VERSION|ANYVM_VERSION)=([^\r\n]*)(\r?\n?)$")
 KEYMAP = {"BUILDER_VERSION": "builder", "ANYVM_VERSION": "anyvm"}
+# Arches besides x86_64, as a regex. Keep in sync with ARCHES in
+# .github/tpl/generate.tpl.yml (tests/test_arches.py checks it).
+ARCHES = ("aarch64|riscv64|powerpc64|sparc64|ppc64le|s390x|loongarch64|i386"
+          "|armv7|powerpc|alpha")
 
 
 class MixedPins(Exception):
@@ -285,8 +289,7 @@ def plan_new_confs(index, builder):
     for fn in sorted(os.listdir(CONF_DIR)):
         if not fn.endswith(".conf") or fn == "default.release.conf":
             continue
-        m = re.match(r"^(.*?)(-(aarch64|riscv64|powerpc64|sparc64|ppc64le"
-                     r"|s390x|loongarch64|i386))?\.conf$", fn)
+        m = re.match(r"^(.*?)(-(%s))?\.conf$" % ARCHES, fn)
         arch = m.group(3) or "x86_64"
         by_arch.setdefault(arch, []).append(fn[:-len(".conf")])
     plan = []
@@ -318,8 +321,7 @@ def plan_new_confs(index, builder):
 
 
 def _strip_arch(tag):
-    m = re.match(r"^(.*?)-(aarch64|riscv64|powerpc64|sparc64|ppc64le"
-                 r"|s390x|loongarch64|i386)$", tag)
+    m = re.match(r"^(.*?)-(%s)$" % ARCHES, tag)
     return m.group(1) if m else tag
 
 
