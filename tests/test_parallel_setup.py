@@ -52,6 +52,15 @@ realFs.mkdirSync = (dir, options) => {
 };
 syncBuiltinESMExports();
 """
+# Records and refuses each change of a kernel setting.
+SYSCTL = (EXEC % (200, "false")).replace("async (cmd, args) => {", """async (cmd, args) => {
+  if (args[0] === 'sysctl') {
+    log([cmd, ...args]);
+    await wait(100);
+    log('sysctl ends');
+    if (%s) throw new Error('sysctl broke');
+    return 0;
+  }""")
 
 
 def run(install_ms, restore_ms, install_fails=False, inputs=None, stubs=None,
@@ -149,6 +158,28 @@ class ParallelSetupTest(unittest.TestCase):
                 self.assertEqual(events[begin:begin + 3],
                                  ["install ends", "group ends",
                                   "cache-after-prepare-hit=" + hit])
+
+    def test_disk_writes_are_put_off_before_both(self):
+        for fails in ("false", "true"):
+            with self.subTest(fails=fails):
+                events = run(install_ms=0, restore_ms=400, runner="github-hosted",
+                             stubs={"exec": SYSCTL % fails})
+                self.assertEqual(events[:2], [["sudo", "sysctl", "-w", "vm.dirty_background_ratio=60",
+                                               "vm.dirty_ratio=80", "vm.dirty_expire_centisecs=12000"],
+                                              "sysctl ends"])
+                self.assertCountEqual(events[2:4], ["install begins", "restore begins"])
+                self.assertEqual(events[4:], ["install ends", "restore ends", "start vm"])
+
+    def test_kernel_settings_stay_in_every_other_case(self):
+        with tempfile.TemporaryDirectory() as shared:
+            for kwargs in ({"runner": "self-hosted"},
+                           {"runner": "github-hosted", "platform": "darwin"},
+                           {"runner": "github-hosted", "inputs": {"cache-dir": shared}},
+                           {"runner": "github-hosted", "inputs": {"disable-cache": "true"}}):
+                with self.subTest(kwargs):
+                    events = run(install_ms=0, restore_ms=0, stubs={"exec": SYSCTL % "false"}, **kwargs)
+                    self.assertEqual([e for e in events if "sysctl" in e], [])
+                    self.assertEqual(events[-1], "start vm")
 
 
 if __name__ == "__main__":

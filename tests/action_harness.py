@@ -55,7 +55,7 @@ def write(path, text):
 
 
 def run_action(inputs=None, confs=("1.0",), default="1.0", stubs=None,
-               platform="linux", error="stop here"):
+               platform="linux", runner="self-hosted", error="stop here"):
     """Run the action with these inputs and conf files; return the commands it
     runs, the anyvm.py call that starts the VM last. stubs replaces some of
     STUBS; error is the message the run has to end with."""
@@ -76,12 +76,12 @@ def run_action(inputs=None, confs=("1.0",), default="1.0", stubs=None,
                   '{"type": "module", "main": "index.js"}')
             write(os.path.join(package, "index.js"), text)
         # index.js really creates and clears its cache folders: keep all of
-        # them in tmp, and take no INPUT_* from outside.
+        # them in tmp, and take no INPUT_* or kind of runner from outside.
         env = {k: v for k, v in os.environ.items()
                if not k.upper().startswith("INPUT_")}
         env.update(HOME=tmp, USERPROFILE=tmp, TMPDIR=tmp, TEMP=tmp, TMP=tmp,
                    TEST_CALLS=os.path.join(tmp, "calls"),
-                   INPUT_OSNAME="testos")
+                   INPUT_OSNAME="testos", RUNNER_ENVIRONMENT=runner)
         env["INPUT_CACHE-DIR"] = os.path.join(tmp, "cache")
         for name, value in (inputs or {}).items():
             env["INPUT_" + name.upper()] = value
