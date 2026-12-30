@@ -44,7 +44,7 @@ https.get = (url, callback) => {
   return { on() {} };
 };
 syncBuiltinESMExports();
-Object.defineProperty(process, 'platform', { value: 'linux' });
+Object.defineProperty(process, 'platform', { value: '%s' });
 """
 
 
@@ -54,21 +54,23 @@ def write(path, text):
         f.write(text)
 
 
-def run_action(inputs=None, confs=("1.0",), default="1.0"):
+def run_action(inputs=None, confs=("1.0",), default="1.0", stubs=None,
+               platform="linux", error="stop here"):
     """Run the action with these inputs and conf files; return the commands it
-    runs, the anyvm.py call that starts the VM last."""
+    runs, the anyvm.py call that starts the VM last. stubs replaces some of
+    STUBS; error is the message the run has to end with."""
     with tempfile.TemporaryDirectory() as tmp:
         action = os.path.join(tmp, "action")
         os.mkdir(action)
         shutil.copy(os.path.join(ROOT, "index.js"), action)
         write(os.path.join(action, "package.json"), '{"type": "module"}')
-        write(os.path.join(action, "preload.js"), PRELOAD)
+        write(os.path.join(action, "preload.js"), PRELOAD % platform)
         write(os.path.join(action, "conf", "default.release.conf"),
               "DEFAULT_RELEASE=%s\n" % default)
         for name in confs:
             write(os.path.join(action, "conf", name + ".conf"),
                   "BUILDER_VERSION=2.0.0\nANYVM_VERSION=0.8.0\n")
-        for name, text in STUBS.items():
+        for name, text in {**STUBS, **(stubs or {})}.items():
             package = os.path.join(action, "node_modules", "@actions", name)
             write(os.path.join(package, "package.json"),
                   '{"type": "module", "main": "index.js"}')
@@ -87,7 +89,7 @@ def run_action(inputs=None, confs=("1.0",), default="1.0"):
             ["node", "--import", "./preload.js", "index.js"], cwd=action,
             env=env, stderr=subprocess.PIPE, universal_newlines=True,
             timeout=60)
-        if p.stderr != "stop here":
+        if p.stderr != error or p.returncode != 1:
             raise AssertionError(p.stderr)
         with open(env["TEST_CALLS"]) as f:
             return [json.loads(line) for line in f]
